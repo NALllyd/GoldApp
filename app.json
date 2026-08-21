@@ -18,7 +18,8 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.naserlllyd.GoldApp"
+      "package": "com.naserlllyd.GoldApp",
+      "hermes": true
     },
     "web": {
       "output": "static",
