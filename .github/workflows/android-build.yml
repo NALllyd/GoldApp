@@ -29,12 +29,19 @@ jobs:
       - name: Generate Android project
         run: npx expo prebuild --platform android
 
-      - name: Configure Gradle memory
-        run: echo "org.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g" >> android/gradle.properties
+      - name: Configure Gradle
+        working-directory: android
+        run: |
+          echo "org.gradle.jvmargs=-Xmx3g -XX:MaxMetaspaceSize=768m -XX:+UseG1GC" > gradle.properties
+          echo "org.gradle.workers.max=1" >> gradle.properties
+          echo "org.gradle.daemon=false" >> gradle.properties
+          echo "kotlin.daemon.jvm.options=-Xmx1g -XX:MaxMetaspaceSize=512m" >> gradle.properties
 
       - name: Build APK
         working-directory: android
-        run: ./gradlew assembleRelease --no-daemon
+        env:
+          JAVA_TOOL_OPTIONS: "-Xmx3g -XX:MaxMetaspaceSize=768m"
+        run: ./gradlew assembleRelease --no-daemon --max-workers=1
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
