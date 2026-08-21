@@ -9,6 +9,8 @@ import {
 } from 'react-native';
 
 export default function HomeScreen() {
+  const [checkingLogin, setCheckingLogin] = useState(true);
+
   const [goldPrice, setGoldPrice] = useState('16,500,000');
   const [mazeneBuy, setMazeneBuy] = useState('۷۲,۵۰۰,۰۰۰');
   const [mazeneSell, setMazeneSell] = useState('۷۲,۳۰۰,۰۰۰');
@@ -19,12 +21,40 @@ export default function HomeScreen() {
   const [fullDownCoin, setFullDownCoin] = useState('۸۳,۵۰۰,۰۰۰');
 
   useEffect(() => {
-    loadPrices();
+    checkLogin();
   }, []);
+
+  const checkLogin = async () => {
+    try {
+      const customerLogin = await AsyncStorage.getItem(
+        'customer_login'
+      );
+
+      if (!customerLogin) {
+        router.replace('/login');
+        return;
+      }
+
+      const customer = JSON.parse(customerLogin);
+
+      if (!customer?.loggedIn) {
+        router.replace('/login');
+        return;
+      }
+
+      await loadPrices();
+      setCheckingLogin(false);
+    } catch (error) {
+      console.log('خطا در بررسی ورود:', error);
+      router.replace('/login');
+    }
+  };
 
   const loadPrices = async () => {
     try {
-      const savedPrices = await AsyncStorage.getItem('gold_prices');
+      const savedPrices = await AsyncStorage.getItem(
+        'gold_prices'
+      );
 
       if (savedPrices) {
         const prices = JSON.parse(savedPrices);
@@ -61,6 +91,29 @@ export default function HomeScreen() {
       console.log('خطا در خواندن قیمت‌ها:', error);
     }
   };
+
+  if (checkingLogin) {
+    return (
+      <View
+        style={{
+          flex: 1,
+          backgroundColor: '#111111',
+          justifyContent: 'center',
+          alignItems: 'center',
+        }}
+      >
+        <Text
+          style={{
+            color: '#D4AF37',
+            fontSize: 20,
+            fontWeight: 'bold',
+          }}
+        >
+          در حال بررسی حساب کاربری...
+        </Text>
+      </View>
+    );
+  }
 
   return (
     <ScrollView
