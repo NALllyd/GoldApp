@@ -48,8 +48,7 @@ export default function OrderScreen() {
       const { data, error } = await supabase
         .from('gold_prices')
         .select('gold_price')
-        .order('id', { ascending: false })
-        .limit(1)
+        .eq('id', 5)
         .maybeSingle();
 
       console.log(

@@ -24,7 +24,9 @@ export default function AdminHomeScreen() {
       </Text>
 
       <Pressable
-        onPress={() => router.push('/admin/orders')}
+        onPress={() =>
+          router.push('/admin/orders')
+        }
         style={{
           backgroundColor: '#222',
           borderWidth: 1,
@@ -47,7 +49,34 @@ export default function AdminHomeScreen() {
       </Pressable>
 
       <Pressable
-        onPress={() => router.push('/admin/prices')}
+        onPress={() =>
+          router.push('/admin/prices')
+        }
+        style={{
+          backgroundColor: '#222',
+          borderWidth: 1,
+          borderColor: '#D4AF37',
+          padding: 22,
+          borderRadius: 14,
+          marginBottom: 20,
+        }}
+      >
+        <Text
+          style={{
+            color: '#D4AF37',
+            fontSize: 21,
+            fontWeight: 'bold',
+            textAlign: 'center',
+          }}
+        >
+          مدیریت قیمت‌ها
+        </Text>
+      </Pressable>
+
+      <Pressable
+        onPress={() =>
+          router.push('/admin/customers')
+        }
         style={{
           backgroundColor: '#222',
           borderWidth: 1,
@@ -64,7 +93,7 @@ export default function AdminHomeScreen() {
             textAlign: 'center',
           }}
         >
-          مدیریت قیمت‌ها
+          مدیریت مشتری‌ها
         </Text>
       </Pressable>
     </View>

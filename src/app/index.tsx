@@ -7,92 +7,127 @@ import {
   Text,
   View,
 } from 'react-native';
+import { supabase } from '../lib/supabase';
+
+type GoldPrice = {
+  gold_price: number;
+  mozane_buy: number | null;
+  mozane_sell: number | null;
+  quarter_coin: number | null;
+  half_coin: number | null;
+  full_coin: number | null;
+  full_down_coin: number | null;
+};
 
 export default function HomeScreen() {
-  const [checkingLogin, setCheckingLogin] = useState(true);
+  const [loading, setLoading] = useState(true);
 
-  const [goldPrice, setGoldPrice] = useState('16,500,000');
-  const [mazeneBuy, setMazeneBuy] = useState('۷۲,۵۰۰,۰۰۰');
-  const [mazeneSell, setMazeneSell] = useState('۷۲,۳۰۰,۰۰۰');
+  const [goldPrice, setGoldPrice] = useState('---');
+  const [mazeneBuy, setMazeneBuy] = useState('---');
+  const [mazeneSell, setMazeneSell] = useState('---');
 
-  const [quarterCoin, setQuarterCoin] = useState('۲۸,۵۰۰,۰۰۰');
-  const [halfCoin, setHalfCoin] = useState('۴۸,۵۰۰,۰۰۰');
-  const [fullCoin, setFullCoin] = useState('۸۵,۵۰۰,۰۰۰');
-  const [fullDownCoin, setFullDownCoin] = useState('۸۳,۵۰۰,۰۰۰');
+  const [quarterCoin, setQuarterCoin] = useState('---');
+  const [halfCoin, setHalfCoin] = useState('---');
+  const [fullCoin, setFullCoin] = useState('---');
+  const [fullDownCoin, setFullDownCoin] = useState('---');
 
   useEffect(() => {
-    checkLogin();
+    checkLoginAndLoadPrices();
   }, []);
 
-  const checkLogin = async () => {
+  const formatPrice = (value: number | null) => {
+    if (value === null || value === undefined) {
+      return '---';
+    }
+
+    return value.toLocaleString('en-US');
+  };
+
+  const checkLoginAndLoadPrices = async () => {
     try {
-      const customerLogin = await AsyncStorage.getItem(
-        'customer_login'
-      );
+      const customerLogin =
+        await AsyncStorage.getItem(
+          'customer_login'
+        );
 
       if (!customerLogin) {
         router.replace('/login');
         return;
       }
 
-      const customer = JSON.parse(customerLogin);
+      const customer =
+        JSON.parse(customerLogin);
 
       if (!customer?.loggedIn) {
         router.replace('/login');
         return;
       }
 
-      await loadPrices();
-      setCheckingLogin(false);
-    } catch (error) {
-      console.log('خطا در بررسی ورود:', error);
-      router.replace('/login');
-    }
-  };
+      const { data, error } = await supabase
+        .from('gold_prices')
+        .select(
+          'gold_price, mozane_buy, mozane_sell, quarter_coin, half_coin, full_coin, full_down_coin'
+        )
+        .eq('id', 5)
+        .maybeSingle();
 
-  const loadPrices = async () => {
-    try {
-      const savedPrices = await AsyncStorage.getItem(
-        'gold_prices'
+      if (error) {
+        console.log(
+          'خطای دریافت قیمت‌ها:',
+          error
+        );
+        return;
+      }
+
+      if (!data) {
+        console.log(
+          'رکورد قیمت‌ها پیدا نشد.'
+        );
+        return;
+      }
+
+      const prices = data as GoldPrice;
+
+      setGoldPrice(
+        formatPrice(prices.gold_price)
       );
 
-      if (savedPrices) {
-        const prices = JSON.parse(savedPrices);
+      setMazeneBuy(
+        formatPrice(prices.mozane_buy)
+      );
 
-        if (prices.goldPrice) {
-          setGoldPrice(prices.goldPrice);
-        }
+      setMazeneSell(
+        formatPrice(prices.mozane_sell)
+      );
 
-        if (prices.mazeneBuy) {
-          setMazeneBuy(prices.mazeneBuy);
-        }
+      setQuarterCoin(
+        formatPrice(prices.quarter_coin)
+      );
 
-        if (prices.mazeneSell) {
-          setMazeneSell(prices.mazeneSell);
-        }
+      setHalfCoin(
+        formatPrice(prices.half_coin)
+      );
 
-        if (prices.quarterCoin) {
-          setQuarterCoin(prices.quarterCoin);
-        }
+      setFullCoin(
+        formatPrice(prices.full_coin)
+      );
 
-        if (prices.halfCoin) {
-          setHalfCoin(prices.halfCoin);
-        }
-
-        if (prices.fullCoin) {
-          setFullCoin(prices.fullCoin);
-        }
-
-        if (prices.fullDownCoin) {
-          setFullDownCoin(prices.fullDownCoin);
-        }
-      }
+      setFullDownCoin(
+        formatPrice(prices.full_down_coin)
+      );
     } catch (error) {
-      console.log('خطا در خواندن قیمت‌ها:', error);
+      console.log(
+        'خطا در بررسی ورود:',
+        error
+      );
+
+      router.replace('/login');
+    } finally {
+      setLoading(false);
     }
   };
 
-  if (checkingLogin) {
+  if (loading) {
     return (
       <View
         style={{
@@ -109,7 +144,7 @@ export default function HomeScreen() {
             fontWeight: 'bold',
           }}
         >
-          در حال بررسی حساب کاربری...
+          در حال بررسی حساب...
         </Text>
       </View>
     );
@@ -204,6 +239,17 @@ export default function HomeScreen() {
           >
             {mazeneBuy}
           </Text>
+
+          <Text
+            style={{
+              color: '#777777',
+              fontSize: 10,
+              textAlign: 'center',
+              marginTop: 3,
+            }}
+          >
+            تومان
+          </Text>
         </View>
 
         <View
@@ -234,6 +280,17 @@ export default function HomeScreen() {
             }}
           >
             {mazeneSell}
+          </Text>
+
+          <Text
+            style={{
+              color: '#777777',
+              fontSize: 10,
+              textAlign: 'center',
+              marginTop: 3,
+            }}
+          >
+            تومان
           </Text>
         </View>
       </View>
@@ -301,7 +358,7 @@ export default function HomeScreen() {
       </Pressable>
 
       <Pressable
-        onPress={() => router.push('/admin/orders')}
+        onPress={() => router.push('/my-orders')}
         style={{
           backgroundColor: '#1C1C1C',
           borderRadius: 15,
@@ -319,7 +376,30 @@ export default function HomeScreen() {
             fontWeight: 'bold',
           }}
         >
-          مدیریت سفارش‌ها
+          سفارش‌های من
+        </Text>
+      </Pressable>
+
+      <Pressable
+        onPress={() => router.push('/admin')}
+        style={{
+          backgroundColor: '#1C1C1C',
+          borderRadius: 15,
+          padding: 17,
+          marginTop: 12,
+          alignItems: 'center',
+          borderWidth: 1,
+          borderColor: '#D4AF37',
+        }}
+      >
+        <Text
+          style={{
+            color: '#D4AF37',
+            fontSize: 17,
+            fontWeight: 'bold',
+          }}
+        >
+          مدیریت
         </Text>
       </Pressable>
     </ScrollView>

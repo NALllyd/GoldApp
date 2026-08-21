@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Alert,
   Pressable,
@@ -13,13 +13,13 @@ export default function PricesScreen() {
   const [goldPrice, setGoldPrice] = useState('');
   const [mazeneBuy, setMazeneBuy] = useState('');
   const [mazeneSell, setMazeneSell] = useState('');
-
   const [quarterCoin, setQuarterCoin] = useState('');
   const [halfCoin, setHalfCoin] = useState('');
   const [fullCoin, setFullCoin] = useState('');
   const [fullDownCoin, setFullDownCoin] = useState('');
 
   const [saving, setSaving] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState('');
 
   const convertNumbers = (value: string) => {
@@ -34,6 +34,57 @@ export default function PricesScreen() {
       .replace(/٬/g, '')
       .replace(/\s/g, '')
       .trim();
+  };
+
+  const formatPrice = (value: number | null) => {
+    if (value === null || value === undefined) {
+      return '';
+    }
+
+    return value.toLocaleString('en-US');
+  };
+
+  useEffect(() => {
+    loadCurrentPrices();
+  }, []);
+
+  const loadCurrentPrices = async () => {
+    try {
+      setLoading(true);
+      setMessage('');
+
+      const { data, error } = await supabase
+        .from('gold_prices')
+        .select(
+          'id, gold_price, mozane_buy, mozane_sell, quarter_coin, half_coin, full_coin, full_down_coin, updated_at'
+        )
+        .eq('id', 5)
+        .maybeSingle();
+
+      if (error) {
+        console.log('خطای دریافت قیمت‌ها:', error);
+        setMessage(`خطای دریافت قیمت‌ها: ${error.message}`);
+        return;
+      }
+
+      if (!data) {
+        setMessage('رکورد قیمت‌ها پیدا نشد.');
+        return;
+      }
+
+      setGoldPrice(formatPrice(data.gold_price));
+      setMazeneBuy(formatPrice(data.mozane_buy));
+      setMazeneSell(formatPrice(data.mozane_sell));
+      setQuarterCoin(formatPrice(data.quarter_coin));
+      setHalfCoin(formatPrice(data.half_coin));
+      setFullCoin(formatPrice(data.full_coin));
+      setFullDownCoin(formatPrice(data.full_down_coin));
+    } catch (error) {
+      console.log('Load prices error:', error);
+      setMessage('خطا در دریافت قیمت‌های ذخیره‌شده.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   const toNumberOrNull = (value: string) => {
@@ -74,10 +125,7 @@ export default function PricesScreen() {
 
     try {
       setSaving(true);
-
-      setMessage(
-        'در حال ذخیره قیمت‌ها...'
-      );
+      setMessage('در حال ذخیره قیمت‌ها...');
 
       const priceData = {
         gold_price: goldPriceNumber,
@@ -86,33 +134,23 @@ export default function PricesScreen() {
         quarter_coin: toNumberOrNull(quarterCoin),
         half_coin: toNumberOrNull(halfCoin),
         full_coin: toNumberOrNull(fullCoin),
-        full_down_coin:
-          toNumberOrNull(fullDownCoin),
+        full_down_coin: toNumberOrNull(fullDownCoin),
+        updated_at: new Date().toISOString(),
       };
-
-      console.log(
-        'Sending price data:',
-        priceData
-      );
 
       const { error } = await supabase
         .from('gold_prices')
-        .insert(priceData);
-
-      console.log(
-        'Supabase error:',
-        error
-      );
+        .update(priceData)
+        .eq('id', 5);
 
       if (error) {
-        setMessage(
-          `خطای دیتابیس: ${error.message}`
-        );
+        console.log('Supabase update error:', error);
+        setMessage(`خطای دیتابیس: ${error.message}`);
         return;
       }
 
       setMessage(
-        '✅ قیمت‌ها با موفقیت در دیتابیس ذخیره شدند.'
+        '✅ قیمت‌ها با موفقیت به‌روزرسانی شدند.'
       );
 
       Alert.alert(
@@ -120,10 +158,7 @@ export default function PricesScreen() {
         'قیمت‌ها با موفقیت ذخیره شدند.'
       );
     } catch (error) {
-      console.log(
-        'Save prices error:',
-        error
-      );
+      console.log('Save prices error:', error);
 
       setMessage(
         `خطای اتصال: ${
@@ -390,10 +425,12 @@ export default function PricesScreen() {
 
       <Pressable
         onPress={savePrices}
-        disabled={saving}
+        disabled={saving || loading}
         style={{
           backgroundColor:
-            saving ? '#777' : '#D4AF37',
+            saving || loading
+              ? '#777'
+              : '#D4AF37',
           padding: 17,
           borderRadius: 12,
           alignItems: 'center',
