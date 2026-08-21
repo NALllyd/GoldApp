@@ -37,7 +37,9 @@ jobs:
       - name: Configure Gradle
         working-directory: android
         run: |
-          echo "org.gradle.jvmargs=-Xmx3g -XX:MaxMetaspaceSize=768m -XX:+UseG1GC" > gradle.properties
+          echo "android.useAndroidX=true" > gradle.properties
+          echo "android.enableJetifier=true" >> gradle.properties
+          echo "org.gradle.jvmargs=-Xmx3g -XX:MaxMetaspaceSize=768m -XX:+UseG1GC" >> gradle.properties
           echo "org.gradle.workers.max=1" >> gradle.properties
           echo "org.gradle.daemon=false" >> gradle.properties
           echo "kotlin.daemon.jvm.options=-Xmx1g -XX:MaxMetaspaceSize=512m" >> gradle.properties
