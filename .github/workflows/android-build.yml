@@ -29,6 +29,11 @@ jobs:
       - name: Generate Android project
         run: npx expo prebuild --platform android
 
+      - name: Fix Hermes configuration
+        working-directory: android
+        run: |
+          sed -i 's/if (hermesEnabled.toBoolean())/if (true)/' app/build.gradle
+
       - name: Configure Gradle
         working-directory: android
         run: |
