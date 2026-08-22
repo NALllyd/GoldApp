@@ -41,14 +41,8 @@ export default function LoginScreen() {
       const { data, error } = await supabase
         .from('customers')
         .select('id, username, password, name')
-        .eq(
-          'username',
-          username.trim()
-        )
-        .eq(
-          'password',
-          password
-        )
+        .eq('username', username.trim())
+        .eq('password', password)
         .maybeSingle();
 
       if (error) {
@@ -74,8 +68,7 @@ export default function LoginScreen() {
         return;
       }
 
-      const customer =
-        data as Customer;
+      const customer = data as Customer;
 
       await AsyncStorage.setItem(
         'customer_login',
@@ -112,14 +105,14 @@ export default function LoginScreen() {
     <View
       style={{
         flex: 1,
-        backgroundColor: '#111',
+        backgroundColor: '#FFFFFF',
         padding: 25,
         justifyContent: 'center',
       }}
     >
       <Text
         style={{
-          color: '#D4AF37',
+          color: '#667A3A',
           fontSize: 32,
           fontWeight: 'bold',
           textAlign: 'center',
@@ -131,7 +124,7 @@ export default function LoginScreen() {
 
       <Text
         style={{
-          color: '#999',
+          color: '#777777',
           fontSize: 16,
           textAlign: 'center',
           marginBottom: 35,
@@ -142,14 +135,16 @@ export default function LoginScreen() {
 
       <View
         style={{
-          backgroundColor: '#1C1C1C',
+          backgroundColor: '#F5F6F0',
           borderRadius: 20,
           padding: 20,
+          borderWidth: 1,
+          borderColor: '#DDE2D0',
         }}
       >
         <Text
           style={{
-            color: '#fff',
+            color: '#333333',
             fontSize: 15,
             textAlign: 'right',
             marginBottom: 8,
@@ -162,13 +157,13 @@ export default function LoginScreen() {
           value={username}
           onChangeText={setUsername}
           placeholder="نام کاربری"
-          placeholderTextColor="#666"
+          placeholderTextColor="#999999"
           autoCapitalize="none"
           style={{
-            backgroundColor: '#111',
-            color: '#fff',
+            backgroundColor: '#FFFFFF',
+            color: '#333333',
             borderWidth: 1,
-            borderColor: '#333',
+            borderColor: '#DDE2D0',
             borderRadius: 10,
             padding: 15,
             textAlign: 'right',
@@ -178,7 +173,7 @@ export default function LoginScreen() {
 
         <Text
           style={{
-            color: '#fff',
+            color: '#333333',
             fontSize: 15,
             textAlign: 'right',
             marginBottom: 8,
@@ -191,13 +186,13 @@ export default function LoginScreen() {
           value={password}
           onChangeText={setPassword}
           placeholder="رمز عبور"
-          placeholderTextColor="#666"
+          placeholderTextColor="#999999"
           secureTextEntry
           style={{
-            backgroundColor: '#111',
-            color: '#fff',
+            backgroundColor: '#FFFFFF',
+            color: '#333333',
             borderWidth: 1,
-            borderColor: '#333',
+            borderColor: '#DDE2D0',
             borderRadius: 10,
             padding: 15,
             textAlign: 'right',
@@ -210,8 +205,8 @@ export default function LoginScreen() {
           disabled={loading}
           style={{
             backgroundColor: loading
-              ? '#777'
-              : '#D4AF37',
+              ? '#AAB39A'
+              : '#667A3A',
             padding: 16,
             borderRadius: 10,
             alignItems: 'center',
@@ -219,7 +214,7 @@ export default function LoginScreen() {
         >
           <Text
             style={{
-              color: '#111',
+              color: '#FFFFFF',
               fontSize: 18,
               fontWeight: 'bold',
             }}

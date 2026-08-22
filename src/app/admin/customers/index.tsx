@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import {
     Alert,
@@ -17,18 +18,22 @@ type Customer = {
   is_admin: boolean;
 };
 
-export default function CustomersScreen() {
-  const [customers, setCustomers] = useState<Customer[]>(
-    []
-  );
+const OLIVE = '#6B7A3A';
+const OLIVE_LIGHT = '#8A9A5B';
+const BACKGROUND = '#F5F6F0';
+const CARD = '#FFFFFF';
+const TEXT = '#222222';
+const SECONDARY = '#777777';
+const BORDER = '#DDE1D2';
+const INPUT_BACKGROUND = '#F8F9F5';
 
+export default function CustomersScreen() {
+  const [customers, setCustomers] = useState<Customer[]>([]);
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
-
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-
   const [editingCustomerId, setEditingCustomerId] =
     useState<number | null>(null);
 
@@ -259,7 +264,7 @@ export default function CustomersScreen() {
     <ScrollView
       style={{
         flex: 1,
-        backgroundColor: '#111',
+        backgroundColor: BACKGROUND,
       }}
       contentContainerStyle={{
         padding: 20,
@@ -267,9 +272,33 @@ export default function CustomersScreen() {
         paddingBottom: 50,
       }}
     >
+      <Pressable
+        onPress={() => router.back()}
+        style={{
+          alignSelf: 'flex-start',
+          backgroundColor: CARD,
+          borderWidth: 1,
+          borderColor: OLIVE_LIGHT,
+          borderRadius: 10,
+          paddingVertical: 10,
+          paddingHorizontal: 18,
+          marginBottom: 20,
+        }}
+      >
+        <Text
+          style={{
+            color: OLIVE,
+            fontSize: 16,
+            fontWeight: 'bold',
+          }}
+        >
+          ← بازگشت
+        </Text>
+      </Pressable>
+
       <Text
         style={{
-          color: '#D4AF37',
+          color: OLIVE,
           fontSize: 28,
           fontWeight: 'bold',
           textAlign: 'center',
@@ -281,15 +310,17 @@ export default function CustomersScreen() {
 
       <View
         style={{
-          backgroundColor: '#222',
+          backgroundColor: CARD,
           borderRadius: 16,
           padding: 18,
           marginBottom: 25,
+          borderWidth: 1,
+          borderColor: BORDER,
         }}
       >
         <Text
           style={{
-            color: '#D4AF37',
+            color: OLIVE,
             fontSize: 20,
             fontWeight: 'bold',
             textAlign: 'right',
@@ -305,12 +336,12 @@ export default function CustomersScreen() {
           value={name}
           onChangeText={setName}
           placeholder="نام مشتری"
-          placeholderTextColor="#777"
+          placeholderTextColor="#999"
           style={{
-            backgroundColor: '#111',
-            color: '#fff',
+            backgroundColor: INPUT_BACKGROUND,
+            color: TEXT,
             borderWidth: 1,
-            borderColor: '#444',
+            borderColor: BORDER,
             borderRadius: 10,
             padding: 14,
             textAlign: 'right',
@@ -322,13 +353,13 @@ export default function CustomersScreen() {
           value={username}
           onChangeText={setUsername}
           placeholder="نام کاربری"
-          placeholderTextColor="#777"
+          placeholderTextColor="#999"
           autoCapitalize="none"
           style={{
-            backgroundColor: '#111',
-            color: '#fff',
+            backgroundColor: INPUT_BACKGROUND,
+            color: TEXT,
             borderWidth: 1,
-            borderColor: '#444',
+            borderColor: BORDER,
             borderRadius: 10,
             padding: 14,
             textAlign: 'right',
@@ -340,13 +371,13 @@ export default function CustomersScreen() {
           value={password}
           onChangeText={setPassword}
           placeholder="رمز عبور"
-          placeholderTextColor="#777"
+          placeholderTextColor="#999"
           secureTextEntry
           style={{
-            backgroundColor: '#111',
-            color: '#fff',
+            backgroundColor: INPUT_BACKGROUND,
+            color: TEXT,
             borderWidth: 1,
-            borderColor: '#444',
+            borderColor: BORDER,
             borderRadius: 10,
             padding: 14,
             textAlign: 'right',
@@ -361,8 +392,8 @@ export default function CustomersScreen() {
               disabled={saving}
               style={{
                 backgroundColor: saving
-                  ? '#777'
-                  : '#D4AF37',
+                  ? '#A5AA9A'
+                  : OLIVE,
                 borderRadius: 10,
                 padding: 15,
                 alignItems: 'center',
@@ -370,7 +401,7 @@ export default function CustomersScreen() {
             >
               <Text
                 style={{
-                  color: '#111',
+                  color: '#FFFFFF',
                   fontSize: 17,
                   fontWeight: 'bold',
                 }}
@@ -385,7 +416,9 @@ export default function CustomersScreen() {
               onPress={cancelEditing}
               disabled={saving}
               style={{
-                backgroundColor: '#333',
+                backgroundColor: '#F0F1EB',
+                borderWidth: 1,
+                borderColor: OLIVE_LIGHT,
                 borderRadius: 10,
                 padding: 15,
                 alignItems: 'center',
@@ -394,7 +427,7 @@ export default function CustomersScreen() {
             >
               <Text
                 style={{
-                  color: '#D4AF37',
+                  color: OLIVE,
                   fontSize: 17,
                   fontWeight: 'bold',
                 }}
@@ -409,8 +442,8 @@ export default function CustomersScreen() {
             disabled={saving}
             style={{
               backgroundColor: saving
-                ? '#777'
-                : '#D4AF37',
+                ? '#A5AA9A'
+                : OLIVE,
               borderRadius: 10,
               padding: 15,
               alignItems: 'center',
@@ -418,7 +451,7 @@ export default function CustomersScreen() {
           >
             <Text
               style={{
-                color: '#111',
+                color: '#FFFFFF',
                 fontSize: 17,
                 fontWeight: 'bold',
               }}
@@ -433,7 +466,7 @@ export default function CustomersScreen() {
 
       <Text
         style={{
-          color: '#fff',
+          color: TEXT,
           fontSize: 20,
           fontWeight: 'bold',
           textAlign: 'right',
@@ -446,15 +479,17 @@ export default function CustomersScreen() {
       {loading ? (
         <View
           style={{
-            backgroundColor: '#222',
+            backgroundColor: CARD,
             borderRadius: 14,
             padding: 25,
             alignItems: 'center',
+            borderWidth: 1,
+            borderColor: BORDER,
           }}
         >
           <Text
             style={{
-              color: '#999',
+              color: SECONDARY,
             }}
           >
             در حال دریافت مشتری‌ها...
@@ -463,15 +498,17 @@ export default function CustomersScreen() {
       ) : customers.length === 0 ? (
         <View
           style={{
-            backgroundColor: '#222',
+            backgroundColor: CARD,
             borderRadius: 14,
             padding: 25,
             alignItems: 'center',
+            borderWidth: 1,
+            borderColor: BORDER,
           }}
         >
           <Text
             style={{
-              color: '#999',
+              color: SECONDARY,
             }}
           >
             هنوز مشتری‌ای ثبت نشده است.
@@ -482,19 +519,19 @@ export default function CustomersScreen() {
           <View
             key={customer.id}
             style={{
-              backgroundColor: '#222',
+              backgroundColor: CARD,
               borderRadius: 14,
               padding: 18,
               marginBottom: 12,
               borderWidth: 1,
               borderColor: customer.is_admin
-                ? '#D4AF37'
-                : '#444',
+                ? OLIVE
+                : BORDER,
             }}
           >
             <Text
               style={{
-                color: '#fff',
+                color: TEXT,
                 fontSize: 18,
                 fontWeight: 'bold',
                 textAlign: 'right',
@@ -505,7 +542,7 @@ export default function CustomersScreen() {
 
             <Text
               style={{
-                color: '#aaa',
+                color: SECONDARY,
                 marginTop: 8,
                 textAlign: 'right',
               }}
@@ -516,8 +553,8 @@ export default function CustomersScreen() {
             <Text
               style={{
                 color: customer.is_admin
-                  ? '#D4AF37'
-                  : '#999',
+                  ? OLIVE
+                  : SECONDARY,
                 marginTop: 8,
                 fontWeight: 'bold',
                 textAlign: 'right',
@@ -533,9 +570,9 @@ export default function CustomersScreen() {
                 startEditing(customer)
               }
               style={{
-                backgroundColor: '#333',
+                backgroundColor: '#F0F1EB',
                 borderWidth: 1,
-                borderColor: '#D4AF37',
+                borderColor: OLIVE_LIGHT,
                 borderRadius: 10,
                 padding: 12,
                 marginTop: 15,
@@ -544,7 +581,7 @@ export default function CustomersScreen() {
             >
               <Text
                 style={{
-                  color: '#D4AF37',
+                  color: OLIVE,
                   fontWeight: 'bold',
                 }}
               >

@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import {
   Alert,
@@ -8,6 +9,15 @@ import {
   View,
 } from 'react-native';
 import { supabase } from '../../lib/supabase';
+
+const OLIVE = '#6B7A3A';
+const OLIVE_DARK = '#556B2F';
+const BACKGROUND = '#F5F6F0';
+const CARD = '#FFFFFF';
+const TEXT = '#222222';
+const SECONDARY = '#777777';
+const BORDER = '#DDE1D2';
+const INPUT = '#F8F9F5';
 
 export default function PricesScreen() {
   const [goldPrice, setGoldPrice] = useState('');
@@ -176,7 +186,7 @@ export default function PricesScreen() {
     <ScrollView
       style={{
         flex: 1,
-        backgroundColor: '#111',
+        backgroundColor: BACKGROUND,
       }}
       contentContainerStyle={{
         padding: 24,
@@ -184,9 +194,33 @@ export default function PricesScreen() {
         paddingBottom: 50,
       }}
     >
+      <Pressable
+        onPress={() => router.back()}
+        style={{
+          alignSelf: 'flex-start',
+          backgroundColor: CARD,
+          borderWidth: 1,
+          borderColor: OLIVE,
+          borderRadius: 10,
+          paddingVertical: 8,
+          paddingHorizontal: 16,
+          marginBottom: 18,
+        }}
+      >
+        <Text
+          style={{
+            color: OLIVE_DARK,
+            fontSize: 16,
+            fontWeight: 'bold',
+          }}
+        >
+          ← بازگشت
+        </Text>
+      </Pressable>
+
       <Text
         style={{
-          color: '#D4AF37',
+          color: OLIVE_DARK,
           fontSize: 28,
           fontWeight: 'bold',
           textAlign: 'center',
@@ -198,16 +232,19 @@ export default function PricesScreen() {
 
       <View
         style={{
-          backgroundColor: '#1C1C1C',
-          borderRadius: 15,
+          backgroundColor: CARD,
+          borderRadius: 16,
           padding: 18,
           marginBottom: 20,
+          borderWidth: 1,
+          borderColor: BORDER,
         }}
       >
         <Text
           style={{
-            color: '#fff',
+            color: TEXT,
             fontSize: 17,
+            fontWeight: 'bold',
             marginBottom: 8,
             textAlign: 'right',
           }}
@@ -219,13 +256,13 @@ export default function PricesScreen() {
           value={goldPrice}
           onChangeText={setGoldPrice}
           placeholder="مثلاً ۱۰,۵۰۰,۰۰۰"
-          placeholderTextColor="#777"
+          placeholderTextColor="#999999"
           keyboardType="numeric"
           style={{
-            backgroundColor: '#111',
-            color: '#fff',
+            backgroundColor: INPUT,
+            color: TEXT,
             borderWidth: 1,
-            borderColor: '#444',
+            borderColor: BORDER,
             borderRadius: 10,
             padding: 15,
             textAlign: 'right',
@@ -235,16 +272,19 @@ export default function PricesScreen() {
 
       <View
         style={{
-          backgroundColor: '#1C1C1C',
-          borderRadius: 15,
+          backgroundColor: CARD,
+          borderRadius: 16,
           padding: 18,
           marginBottom: 20,
+          borderWidth: 1,
+          borderColor: BORDER,
         }}
       >
         <Text
           style={{
-            color: '#fff',
+            color: TEXT,
             fontSize: 17,
+            fontWeight: 'bold',
             marginBottom: 8,
             textAlign: 'right',
           }}
@@ -256,13 +296,13 @@ export default function PricesScreen() {
           value={mazeneBuy}
           onChangeText={setMazeneBuy}
           placeholder="مبلغ مظنه خرید"
-          placeholderTextColor="#777"
+          placeholderTextColor="#999999"
           keyboardType="numeric"
           style={{
-            backgroundColor: '#111',
-            color: '#fff',
+            backgroundColor: INPUT,
+            color: TEXT,
             borderWidth: 1,
-            borderColor: '#444',
+            borderColor: BORDER,
             borderRadius: 10,
             padding: 15,
             textAlign: 'right',
@@ -272,8 +312,9 @@ export default function PricesScreen() {
 
         <Text
           style={{
-            color: '#fff',
+            color: TEXT,
             fontSize: 17,
+            fontWeight: 'bold',
             marginBottom: 8,
             textAlign: 'right',
           }}
@@ -285,13 +326,13 @@ export default function PricesScreen() {
           value={mazeneSell}
           onChangeText={setMazeneSell}
           placeholder="مبلغ مظنه فروش"
-          placeholderTextColor="#777"
+          placeholderTextColor="#999999"
           keyboardType="numeric"
           style={{
-            backgroundColor: '#111',
-            color: '#fff',
+            backgroundColor: INPUT,
+            color: TEXT,
             borderWidth: 1,
-            borderColor: '#444',
+            borderColor: BORDER,
             borderRadius: 10,
             padding: 15,
             textAlign: 'right',
@@ -301,16 +342,19 @@ export default function PricesScreen() {
 
       <View
         style={{
-          backgroundColor: '#1C1C1C',
-          borderRadius: 15,
+          backgroundColor: CARD,
+          borderRadius: 16,
           padding: 18,
           marginBottom: 20,
+          borderWidth: 1,
+          borderColor: BORDER,
         }}
       >
         <Text
           style={{
-            color: '#fff',
+            color: TEXT,
             fontSize: 17,
+            fontWeight: 'bold',
             marginBottom: 8,
             textAlign: 'right',
           }}
@@ -322,13 +366,13 @@ export default function PricesScreen() {
           value={quarterCoin}
           onChangeText={setQuarterCoin}
           placeholder="مثلاً ۲۸,۵۰۰,۰۰۰"
-          placeholderTextColor="#777"
+          placeholderTextColor="#999999"
           keyboardType="numeric"
           style={{
-            backgroundColor: '#111',
-            color: '#fff',
+            backgroundColor: INPUT,
+            color: TEXT,
             borderWidth: 1,
-            borderColor: '#444',
+            borderColor: BORDER,
             borderRadius: 10,
             padding: 15,
             textAlign: 'right',
@@ -338,8 +382,9 @@ export default function PricesScreen() {
 
         <Text
           style={{
-            color: '#fff',
+            color: TEXT,
             fontSize: 17,
+            fontWeight: 'bold',
             marginBottom: 8,
             textAlign: 'right',
           }}
@@ -351,13 +396,13 @@ export default function PricesScreen() {
           value={halfCoin}
           onChangeText={setHalfCoin}
           placeholder="مثلاً ۴۸,۵۰۰,۰۰۰"
-          placeholderTextColor="#777"
+          placeholderTextColor="#999999"
           keyboardType="numeric"
           style={{
-            backgroundColor: '#111',
-            color: '#fff',
+            backgroundColor: INPUT,
+            color: TEXT,
             borderWidth: 1,
-            borderColor: '#444',
+            borderColor: BORDER,
             borderRadius: 10,
             padding: 15,
             textAlign: 'right',
@@ -367,8 +412,9 @@ export default function PricesScreen() {
 
         <Text
           style={{
-            color: '#fff',
+            color: TEXT,
             fontSize: 17,
+            fontWeight: 'bold',
             marginBottom: 8,
             textAlign: 'right',
           }}
@@ -380,13 +426,13 @@ export default function PricesScreen() {
           value={fullCoin}
           onChangeText={setFullCoin}
           placeholder="مثلاً ۸۵,۵۰۰,۰۰۰"
-          placeholderTextColor="#777"
+          placeholderTextColor="#999999"
           keyboardType="numeric"
           style={{
-            backgroundColor: '#111',
-            color: '#fff',
+            backgroundColor: INPUT,
+            color: TEXT,
             borderWidth: 1,
-            borderColor: '#444',
+            borderColor: BORDER,
             borderRadius: 10,
             padding: 15,
             textAlign: 'right',
@@ -396,8 +442,9 @@ export default function PricesScreen() {
 
         <Text
           style={{
-            color: '#fff',
+            color: TEXT,
             fontSize: 17,
+            fontWeight: 'bold',
             marginBottom: 8,
             textAlign: 'right',
           }}
@@ -409,13 +456,13 @@ export default function PricesScreen() {
           value={fullDownCoin}
           onChangeText={setFullDownCoin}
           placeholder="مثلاً ۸۳,۵۰۰,۰۰۰"
-          placeholderTextColor="#777"
+          placeholderTextColor="#999999"
           keyboardType="numeric"
           style={{
-            backgroundColor: '#111',
-            color: '#fff',
+            backgroundColor: INPUT,
+            color: TEXT,
             borderWidth: 1,
-            borderColor: '#444',
+            borderColor: BORDER,
             borderRadius: 10,
             padding: 15,
             textAlign: 'right',
@@ -429,8 +476,8 @@ export default function PricesScreen() {
         style={{
           backgroundColor:
             saving || loading
-              ? '#777'
-              : '#D4AF37',
+              ? '#AEB5A0'
+              : OLIVE,
           padding: 17,
           borderRadius: 12,
           alignItems: 'center',
@@ -438,7 +485,7 @@ export default function PricesScreen() {
       >
         <Text
           style={{
-            color: '#111',
+            color: '#FFFFFF',
             fontSize: 18,
             fontWeight: 'bold',
           }}
@@ -452,17 +499,20 @@ export default function PricesScreen() {
       {message !== '' && (
         <View
           style={{
-            backgroundColor: '#222',
+            backgroundColor: CARD,
             borderRadius: 12,
             padding: 15,
             marginTop: 20,
+            borderWidth: 1,
+            borderColor: BORDER,
           }}
         >
           <Text
             style={{
-              color: '#fff',
+              color: TEXT,
               fontSize: 15,
               textAlign: 'right',
+              lineHeight: 24,
             }}
           >
             {message}

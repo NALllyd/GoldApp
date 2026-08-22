@@ -78,21 +78,22 @@ export default function AdminLayout() {
       <View
         style={{
           flex: 1,
-          backgroundColor: '#111111',
+          backgroundColor: '#F5F5F0',
           justifyContent: 'center',
           alignItems: 'center',
         }}
       >
         <ActivityIndicator
           size="large"
-          color="#D4AF37"
+          color="#556B2F"
         />
 
         <Text
           style={{
-            color: '#D4AF37',
+            color: '#556B2F',
             marginTop: 15,
             fontSize: 16,
+            fontWeight: 'bold',
           }}
         >
           در حال بررسی دسترسی...

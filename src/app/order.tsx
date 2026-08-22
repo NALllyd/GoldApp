@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import {
   Text,
@@ -11,6 +12,13 @@ import { supabase } from '../lib/supabase';
 type GoldPrice = {
   gold_price: number | null;
 };
+
+const OLIVE = '#6B7A3A';
+const BACKGROUND = '#F5F6F0';
+const CARD = '#FFFFFF';
+const TEXT = '#222222';
+const SECONDARY = '#777777';
+const BORDER = '#DDE1D2';
 
 export default function OrderScreen() {
   const [weight, setWeight] = useState('');
@@ -40,10 +48,7 @@ export default function OrderScreen() {
   const loadPrice = async () => {
     try {
       setLoadingPrice(true);
-
-      setMessage(
-        'در حال دریافت قیمت از دیتابیس...'
-      );
+      setMessage('در حال دریافت قیمت از دیتابیس...');
 
       const { data, error } = await supabase
         .from('gold_prices')
@@ -51,23 +56,12 @@ export default function OrderScreen() {
         .eq('id', 5)
         .maybeSingle();
 
-      console.log(
-        'Gold price data:',
-        data
-      );
-
-      console.log(
-        'Gold price error:',
-        error
-      );
+      console.log('Gold price data:', data);
+      console.log('Gold price error:', error);
 
       if (error) {
         setPricePerGram(0);
-
-        setMessage(
-          `خطا در دریافت قیمت: ${error.message}`
-        );
-
+        setMessage(`خطا در دریافت قیمت: ${error.message}`);
         return;
       }
 
@@ -77,39 +71,29 @@ export default function OrderScreen() {
         data.gold_price === undefined
       ) {
         setPricePerGram(0);
-
         setMessage(
           'قیمت طلای آبشده در دیتابیس وارد نشده است.'
         );
-
         return;
       }
 
-      const numericPrice = Number(
-        data.gold_price
-      );
+      const numericPrice = Number(data.gold_price);
 
       if (
         Number.isNaN(numericPrice) ||
         numericPrice <= 0
       ) {
         setPricePerGram(0);
-
         setMessage(
           'قیمت ثبت‌شده در دیتابیس معتبر نیست.'
         );
-
         return;
       }
 
       setPricePerGram(numericPrice);
-
       setMessage('');
     } catch (error) {
-      console.log(
-        'خطا در خواندن قیمت:',
-        error
-      );
+      console.log('خطا در خواندن قیمت:', error);
 
       setPricePerGram(0);
 
@@ -131,18 +115,14 @@ export default function OrderScreen() {
 
   const totalPrice =
     numericWeight > 0 && pricePerGram > 0
-      ? Math.round(
-          numericWeight * pricePerGram
-        )
+      ? Math.round(numericWeight * pricePerGram)
       : 0;
 
   const submitOrder = async () => {
     setMessage('');
 
     if (numericWeight <= 0) {
-      setMessage(
-        'خطا: وزن طلا وارد نشده است.'
-      );
+      setMessage('خطا: وزن طلا وارد نشده است.');
       return;
     }
 
@@ -204,7 +184,8 @@ export default function OrderScreen() {
         await supabase
           .from('orders')
           .insert({
-            weight: numericWeight.toString(),
+            weight:
+              numericWeight.toString(),
             amount:
               totalPrice.toLocaleString(
                 'fa-IR'
@@ -221,7 +202,6 @@ export default function OrderScreen() {
         'Supabase order data:',
         data
       );
-
       console.log(
         'Supabase order error:',
         error
@@ -261,14 +241,38 @@ export default function OrderScreen() {
     <View
       style={{
         flex: 1,
-        backgroundColor: '#111111',
+        backgroundColor: BACKGROUND,
         padding: 20,
-        paddingTop: 60,
+        paddingTop: 55,
       }}
     >
+      <TouchableOpacity
+        onPress={() => router.back()}
+        style={{
+          alignSelf: 'flex-start',
+          backgroundColor: CARD,
+          borderWidth: 1,
+          borderColor: OLIVE,
+          borderRadius: 10,
+          paddingVertical: 8,
+          paddingHorizontal: 16,
+          marginBottom: 18,
+        }}
+      >
+        <Text
+          style={{
+            color: OLIVE,
+            fontSize: 16,
+            fontWeight: 'bold',
+          }}
+        >
+          ← بازگشت
+        </Text>
+      </TouchableOpacity>
+
       <Text
         style={{
-          color: '#D4AF37',
+          color: OLIVE,
           fontSize: 28,
           fontWeight: 'bold',
           textAlign: 'right',
@@ -279,7 +283,7 @@ export default function OrderScreen() {
 
       <Text
         style={{
-          color: '#AAAAAA',
+          color: SECONDARY,
           fontSize: 15,
           textAlign: 'right',
           marginTop: 10,
@@ -290,15 +294,17 @@ export default function OrderScreen() {
 
       <View
         style={{
-          backgroundColor: '#1C1C1C',
+          backgroundColor: CARD,
           borderRadius: 20,
           padding: 20,
           marginTop: 30,
+          borderWidth: 1,
+          borderColor: BORDER,
         }}
       >
         <Text
           style={{
-            color: '#FFFFFF',
+            color: TEXT,
             fontSize: 15,
             textAlign: 'right',
             marginBottom: 10,
@@ -312,13 +318,13 @@ export default function OrderScreen() {
           onChangeText={setWeight}
           keyboardType="decimal-pad"
           placeholder="مثلاً 5"
-          placeholderTextColor="#666666"
+          placeholderTextColor="#999"
           style={{
-            backgroundColor: '#111111',
+            backgroundColor: '#F8F9F5',
             borderRadius: 12,
             borderWidth: 1,
-            borderColor: '#333333',
-            color: '#FFFFFF',
+            borderColor: BORDER,
+            color: TEXT,
             fontSize: 22,
             padding: 15,
             textAlign: 'right',
@@ -327,7 +333,7 @@ export default function OrderScreen() {
 
         <Text
           style={{
-            color: '#999999',
+            color: SECONDARY,
             fontSize: 13,
             textAlign: 'right',
             marginTop: 20,
@@ -338,7 +344,7 @@ export default function OrderScreen() {
 
         <Text
           style={{
-            color: '#D4AF37',
+            color: OLIVE,
             fontSize: 20,
             fontWeight: 'bold',
             textAlign: 'right',
@@ -357,14 +363,14 @@ export default function OrderScreen() {
         <View
           style={{
             height: 1,
-            backgroundColor: '#333333',
+            backgroundColor: BORDER,
             marginVertical: 20,
           }}
         />
 
         <Text
           style={{
-            color: '#999999',
+            color: SECONDARY,
             fontSize: 13,
             textAlign: 'right',
           }}
@@ -374,7 +380,7 @@ export default function OrderScreen() {
 
         <Text
           style={{
-            color: '#FFFFFF',
+            color: TEXT,
             fontSize: 28,
             fontWeight: 'bold',
             textAlign: 'right',
@@ -396,8 +402,8 @@ export default function OrderScreen() {
         style={{
           backgroundColor:
             saving || loadingPrice
-              ? '#777777'
-              : '#D4AF37',
+              ? '#AEB5A0'
+              : OLIVE,
           borderRadius: 15,
           padding: 18,
           marginTop: 25,
@@ -405,7 +411,7 @@ export default function OrderScreen() {
       >
         <Text
           style={{
-            color: '#111111',
+            color: '#FFFFFF',
             fontSize: 17,
             fontWeight: 'bold',
             textAlign: 'center',
@@ -420,17 +426,17 @@ export default function OrderScreen() {
       {message !== '' && (
         <View
           style={{
-            backgroundColor: '#222222',
+            backgroundColor: CARD,
             borderRadius: 12,
             padding: 15,
             marginTop: 20,
             borderWidth: 1,
-            borderColor: '#444444',
+            borderColor: BORDER,
           }}
         >
           <Text
             style={{
-              color: '#FFFFFF',
+              color: TEXT,
               fontSize: 15,
               textAlign: 'right',
             }}

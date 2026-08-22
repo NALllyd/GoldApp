@@ -10,7 +10,10 @@ import {
 } from 'react-native';
 import { supabase } from '../lib/supabase';
 
-type OrderStatus = 'pending' | 'approved' | 'rejected';
+type OrderStatus =
+  | 'pending'
+  | 'approved'
+  | 'rejected';
 
 type Order = {
   id: number;
@@ -21,6 +24,15 @@ type Order = {
   customer_id: number | null;
   customer_username: string | null;
 };
+
+const OLIVE = '#6B7A3A';
+const BACKGROUND = '#F5F6F0';
+const CARD = '#FFFFFF';
+const TEXT = '#222222';
+const SECONDARY = '#777777';
+const BORDER = '#DDE1D2';
+const SUCCESS = '#4F7D45';
+const DANGER = '#B94A48';
 
 export default function MyOrdersScreen() {
   const [orders, setOrders] = useState<Order[]>([]);
@@ -34,9 +46,10 @@ export default function MyOrdersScreen() {
     try {
       setLoading(true);
 
-      const savedLogin = await AsyncStorage.getItem(
-        'customer_login'
-      );
+      const savedLogin =
+        await AsyncStorage.getItem(
+          'customer_login'
+        );
 
       if (!savedLogin) {
         Alert.alert(
@@ -48,7 +61,8 @@ export default function MyOrdersScreen() {
         return;
       }
 
-      const customer = JSON.parse(savedLogin);
+      const customer =
+        JSON.parse(savedLogin);
 
       if (!customer.id) {
         Alert.alert(
@@ -58,18 +72,29 @@ export default function MyOrdersScreen() {
         return;
       }
 
-      const { data, error } = await supabase
-        .from('orders')
-        .select(
-          'id, weight, amount, status, reason, customer_id, customer_username'
-        )
-        .eq('customer_id', customer.id)
-        .order('id', {
-          ascending: false,
-        });
+      const { data, error } =
+        await supabase
+          .from('orders')
+          .select(
+            'id, weight, amount, status, reason, customer_id, customer_username'
+          )
+          .eq(
+            'customer_id',
+            customer.id
+          )
+          .order('id', {
+            ascending: false,
+          });
 
-      console.log('My orders data:', data);
-      console.log('My orders error:', error);
+      console.log(
+        'My orders data:',
+        data
+      );
+
+      console.log(
+        'My orders error:',
+        error
+      );
 
       if (error) {
         Alert.alert(
@@ -79,7 +104,9 @@ export default function MyOrdersScreen() {
         return;
       }
 
-      setOrders((data || []) as Order[]);
+      setOrders(
+        (data || []) as Order[]
+      );
     } catch (error) {
       console.log(
         'خطا در دریافت سفارش‌های مشتری:',
@@ -95,7 +122,9 @@ export default function MyOrdersScreen() {
     }
   };
 
-  const statusText = (status: OrderStatus) => {
+  const statusText = (
+    status: OrderStatus
+  ) => {
     if (status === 'approved') {
       return 'تأیید شده';
     }
@@ -107,23 +136,25 @@ export default function MyOrdersScreen() {
     return 'در انتظار بررسی';
   };
 
-  const statusColor = (status: OrderStatus) => {
+  const statusColor = (
+    status: OrderStatus
+  ) => {
     if (status === 'approved') {
-      return '#4CAF50';
+      return SUCCESS;
     }
 
     if (status === 'rejected') {
-      return '#FF5555';
+      return DANGER;
     }
 
-    return '#D4AF37';
+    return OLIVE;
   };
 
   return (
     <ScrollView
       style={{
         flex: 1,
-        backgroundColor: '#111111',
+        backgroundColor: BACKGROUND,
       }}
       contentContainerStyle={{
         padding: 20,
@@ -131,9 +162,33 @@ export default function MyOrdersScreen() {
         paddingBottom: 50,
       }}
     >
+      <Pressable
+        onPress={() => router.back()}
+        style={{
+          alignSelf: 'flex-start',
+          backgroundColor: CARD,
+          borderWidth: 1,
+          borderColor: OLIVE,
+          borderRadius: 10,
+          paddingVertical: 8,
+          paddingHorizontal: 16,
+          marginBottom: 18,
+        }}
+      >
+        <Text
+          style={{
+            color: OLIVE,
+            fontSize: 16,
+            fontWeight: 'bold',
+          }}
+        >
+          ← بازگشت
+        </Text>
+      </Pressable>
+
       <Text
         style={{
-          color: '#D4AF37',
+          color: OLIVE,
           fontSize: 28,
           fontWeight: 'bold',
           textAlign: 'center',
@@ -146,15 +201,17 @@ export default function MyOrdersScreen() {
       {loading ? (
         <View
           style={{
-            backgroundColor: '#222222',
+            backgroundColor: CARD,
             borderRadius: 15,
             padding: 25,
             alignItems: 'center',
+            borderWidth: 1,
+            borderColor: BORDER,
           }}
         >
           <Text
             style={{
-              color: '#AAAAAA',
+              color: SECONDARY,
               fontSize: 16,
             }}
           >
@@ -164,15 +221,17 @@ export default function MyOrdersScreen() {
       ) : orders.length === 0 ? (
         <View
           style={{
-            backgroundColor: '#222222',
+            backgroundColor: CARD,
             borderRadius: 15,
             padding: 25,
             alignItems: 'center',
+            borderWidth: 1,
+            borderColor: BORDER,
           }}
         >
           <Text
             style={{
-              color: '#AAAAAA',
+              color: SECONDARY,
               fontSize: 16,
               textAlign: 'center',
             }}
@@ -185,17 +244,17 @@ export default function MyOrdersScreen() {
           <View
             key={order.id}
             style={{
-              backgroundColor: '#1C1C1C',
+              backgroundColor: CARD,
               borderRadius: 16,
               padding: 18,
               marginBottom: 15,
               borderWidth: 1,
-              borderColor: '#333333',
+              borderColor: BORDER,
             }}
           >
             <Text
               style={{
-                color: '#FFFFFF',
+                color: TEXT,
                 fontSize: 19,
                 fontWeight: 'bold',
                 textAlign: 'right',
@@ -207,7 +266,7 @@ export default function MyOrdersScreen() {
 
             <Text
               style={{
-                color: '#AAAAAA',
+                color: SECONDARY,
                 fontSize: 15,
                 textAlign: 'right',
                 marginBottom: 8,
@@ -218,7 +277,7 @@ export default function MyOrdersScreen() {
 
             <Text
               style={{
-                color: '#AAAAAA',
+                color: SECONDARY,
                 fontSize: 15,
                 textAlign: 'right',
                 marginBottom: 12,
@@ -230,35 +289,43 @@ export default function MyOrdersScreen() {
             <View
               style={{
                 borderTopWidth: 1,
-                borderTopColor: '#333333',
+                borderTopColor: BORDER,
                 paddingTop: 12,
               }}
             >
               <Text
                 style={{
-                  color: statusColor(order.status),
+                  color: statusColor(
+                    order.status
+                  ),
                   fontSize: 16,
                   fontWeight: 'bold',
                   textAlign: 'right',
                 }}
               >
-                وضعیت: {statusText(order.status)}
+                وضعیت:{' '}
+                {statusText(
+                  order.status
+                )}
               </Text>
             </View>
 
-            {order.status === 'rejected' &&
+            {order.status ===
+              'rejected' &&
               order.reason && (
                 <View
                   style={{
-                    backgroundColor: '#2A1818',
+                    backgroundColor: '#FAF0F0',
                     borderRadius: 10,
                     padding: 12,
                     marginTop: 12,
+                    borderWidth: 1,
+                    borderColor: '#E8C8C8',
                   }}
                 >
                   <Text
                     style={{
-                      color: '#FF7777',
+                      color: DANGER,
                       fontSize: 14,
                       fontWeight: 'bold',
                       textAlign: 'right',
@@ -270,7 +337,7 @@ export default function MyOrdersScreen() {
 
                   <Text
                     style={{
-                      color: '#FFFFFF',
+                      color: TEXT,
                       fontSize: 14,
                       textAlign: 'right',
                       lineHeight: 23,
@@ -287,9 +354,9 @@ export default function MyOrdersScreen() {
       <Pressable
         onPress={loadMyOrders}
         style={{
-          backgroundColor: '#222222',
+          backgroundColor: CARD,
           borderWidth: 1,
-          borderColor: '#D4AF37',
+          borderColor: OLIVE,
           borderRadius: 12,
           padding: 15,
           marginTop: 5,
@@ -298,33 +365,12 @@ export default function MyOrdersScreen() {
       >
         <Text
           style={{
-            color: '#D4AF37',
+            color: OLIVE,
             fontSize: 16,
             fontWeight: 'bold',
           }}
         >
           بروزرسانی سفارش‌ها
-        </Text>
-      </Pressable>
-
-      <Pressable
-        onPress={() => router.replace('/')}
-        style={{
-          backgroundColor: '#D4AF37',
-          borderRadius: 12,
-          padding: 15,
-          marginTop: 12,
-          alignItems: 'center',
-        }}
-      >
-        <Text
-          style={{
-            color: '#111111',
-            fontSize: 16,
-            fontWeight: 'bold',
-          }}
-        >
-          بازگشت به صفحه اصلی
         </Text>
       </Pressable>
     </ScrollView>
