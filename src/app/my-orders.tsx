@@ -2,18 +2,19 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import {
-    Alert,
-    Pressable,
-    ScrollView,
-    Text,
-    View,
+  Alert,
+  Pressable,
+  ScrollView,
+  Text,
+  View,
 } from 'react-native';
 import { supabase } from '../lib/supabase';
 
 type OrderStatus =
   | 'pending'
   | 'approved'
-  | 'rejected';
+  | 'rejected'
+  | 'cancelled';
 
 type Order = {
   id: number;
@@ -33,10 +34,13 @@ const SECONDARY = '#777777';
 const BORDER = '#DDE1D2';
 const SUCCESS = '#4F7D45';
 const DANGER = '#B94A48';
+const CANCELLED = '#888888';
 
 export default function MyOrdersScreen() {
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
+  const [cancellingOrderId, setCancellingOrderId] =
+    useState<number | null>(null);
 
   useEffect(() => {
     loadMyOrders();
@@ -122,6 +126,120 @@ export default function MyOrdersScreen() {
     }
   };
 
+  const cancelOrder = (
+    orderId: number
+  ) => {
+    Alert.alert(
+      'لغو سفارش',
+      'آیا مطمئن هستید که می‌خواهید این سفارش را لغو کنید؟',
+      [
+        {
+          text: 'انصراف',
+          style: 'cancel',
+        },
+        {
+          text: 'بله، لغو شود',
+          style: 'destructive',
+          onPress: () =>
+            confirmCancelOrder(orderId),
+        },
+      ]
+    );
+  };
+
+  const confirmCancelOrder = async (
+    orderId: number
+  ) => {
+    if (cancellingOrderId !== null) {
+      return;
+    }
+
+    try {
+      setCancellingOrderId(orderId);
+
+      const savedLogin =
+        await AsyncStorage.getItem(
+          'customer_login'
+        );
+
+      if (!savedLogin) {
+        Alert.alert(
+          'ورود لازم است',
+          'ابتدا وارد حساب کاربری خود شوید.'
+        );
+
+        router.replace('/login');
+        return;
+      }
+
+      const customer =
+        JSON.parse(savedLogin);
+
+      if (!customer?.id) {
+        Alert.alert(
+          'خطا',
+          'شناسه مشتری پیدا نشد.'
+        );
+        return;
+      }
+
+      const { error } =
+        await supabase
+          .from('orders')
+          .update({
+            status: 'cancelled',
+          })
+          .eq('id', orderId)
+          .eq(
+            'customer_id',
+            customer.id
+          )
+          .eq('status', 'pending');
+
+      if (error) {
+        console.log(
+          'خطا در لغو سفارش:',
+          error
+        );
+
+        Alert.alert(
+          'خطا',
+          `لغو سفارش انجام نشد: ${error.message}`
+        );
+
+        return;
+      }
+
+      setOrders((current) =>
+        current.map((order) =>
+          order.id === orderId
+            ? {
+                ...order,
+                status: 'cancelled',
+              }
+            : order
+        )
+      );
+
+      Alert.alert(
+        'انجام شد',
+        'سفارش با موفقیت لغو شد.'
+      );
+    } catch (error) {
+      console.log(
+        'خطا در لغو سفارش:',
+        error
+      );
+
+      Alert.alert(
+        'خطا',
+        'لغو سفارش انجام نشد.'
+      );
+    } finally {
+      setCancellingOrderId(null);
+    }
+  };
+
   const statusText = (
     status: OrderStatus
   ) => {
@@ -131,6 +249,10 @@ export default function MyOrdersScreen() {
 
     if (status === 'rejected') {
       return 'رد شده';
+    }
+
+    if (status === 'cancelled') {
+      return 'لغو شده توسط مشتری';
     }
 
     return 'در انتظار بررسی';
@@ -145,6 +267,10 @@ export default function MyOrdersScreen() {
 
     if (status === 'rejected') {
       return DANGER;
+    }
+
+    if (status === 'cancelled') {
+      return CANCELLED;
     }
 
     return OLIVE;
@@ -309,6 +435,77 @@ export default function MyOrdersScreen() {
                 )}
               </Text>
             </View>
+
+            {order.status ===
+              'pending' && (
+              <Pressable
+                onPress={() =>
+                  cancelOrder(order.id)
+                }
+                disabled={
+                  cancellingOrderId ===
+                  order.id
+                }
+                style={{
+                  backgroundColor:
+                    cancellingOrderId ===
+                    order.id
+                      ? '#CCCCCC'
+                      : '#F5E8E8',
+                  borderWidth: 1,
+                  borderColor: DANGER,
+                  borderRadius: 12,
+                  padding: 14,
+                  marginTop: 15,
+                  alignItems: 'center',
+                }}
+              >
+                <Text
+                  style={{
+                    color: DANGER,
+                    fontSize: 16,
+                    fontWeight: 'bold',
+                  }}
+                >
+                  {cancellingOrderId ===
+                  order.id
+                    ? 'در حال لغو...'
+                    : 'لغو سفارش'}
+                </Text>
+              </Pressable>
+            )}
+
+            {order.status ===
+              'approved' && (
+              <Pressable
+                onPress={() =>
+                  router.push({
+                    pathname: '/invoice',
+                    params: {
+                      orderId:
+                        String(order.id),
+                    },
+                  })
+                }
+                style={{
+                  backgroundColor: OLIVE,
+                  borderRadius: 12,
+                  padding: 14,
+                  marginTop: 15,
+                  alignItems: 'center',
+                }}
+              >
+                <Text
+                  style={{
+                    color: '#FFFFFF',
+                    fontSize: 16,
+                    fontWeight: 'bold',
+                  }}
+                >
+                  مشاهده فاکتور
+                </Text>
+              </Pressable>
+            )}
 
             {order.status ===
               'rejected' &&

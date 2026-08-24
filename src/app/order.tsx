@@ -9,10 +9,6 @@ import {
 } from 'react-native';
 import { supabase } from '../lib/supabase';
 
-type GoldPrice = {
-  gold_price: number | null;
-};
-
 const OLIVE = '#6B7A3A';
 const BACKGROUND = '#F5F6F0';
 const CARD = '#FFFFFF';
@@ -186,12 +182,24 @@ export default function OrderScreen() {
           .insert({
             weight:
               numericWeight.toString(),
+
             amount:
               totalPrice.toLocaleString(
                 'fa-IR'
               ),
-            status: 'pending',
-            customer_id: customer.id,
+
+            price_per_gram:
+              pricePerGram,
+
+            status:
+              'pending',
+
+            payment_status:
+              'unpaid',
+
+            customer_id:
+              customer.id,
+
             customer_username:
               customer.username,
           })
@@ -202,6 +210,7 @@ export default function OrderScreen() {
         'Supabase order data:',
         data
       );
+
       console.log(
         'Supabase order error:',
         error

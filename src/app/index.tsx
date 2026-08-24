@@ -29,10 +29,14 @@ const TEXT = '#222222';
 const SECONDARY = '#777777';
 const BORDER = '#DDE1D2';
 const DANGER = '#B94A48';
+const SUCCESS = '#4F7D45';
+
+const PRICE_STEP = 10000;
 
 export default function HomeScreen() {
   const [loading, setLoading] = useState(true);
   const [isAdmin, setIsAdmin] = useState(false);
+  const [updatingPrice, setUpdatingPrice] = useState(false);
 
   const [goldPrice, setGoldPrice] = useState('---');
   const [mazeneBuy, setMazeneBuy] = useState('---');
@@ -57,6 +61,8 @@ export default function HomeScreen() {
 
   const checkLoginAndLoadPrices = async () => {
     try {
+      setLoading(true);
+
       const customerLogin =
         await AsyncStorage.getItem('customer_login');
 
@@ -72,12 +78,14 @@ export default function HomeScreen() {
         return;
       }
 
-      const { data: customerData, error: customerError } =
-        await supabase
-          .from('customers')
-          .select('is_admin')
-          .eq('id', customer.id)
-          .maybeSingle();
+      const {
+        data: customerData,
+        error: customerError,
+      } = await supabase
+        .from('customers')
+        .select('is_admin')
+        .eq('id', customer.id)
+        .maybeSingle();
 
       if (customerError) {
         console.log(
@@ -113,13 +121,33 @@ export default function HomeScreen() {
 
       const prices = data as GoldPrice;
 
-      setGoldPrice(formatPrice(prices.gold_price));
-      setMazeneBuy(formatPrice(prices.mozane_buy));
-      setMazeneSell(formatPrice(prices.mozane_sell));
-      setQuarterCoin(formatPrice(prices.quarter_coin));
-      setHalfCoin(formatPrice(prices.half_coin));
-      setFullCoin(formatPrice(prices.full_coin));
-      setFullDownCoin(formatPrice(prices.full_down_coin));
+      setGoldPrice(
+        formatPrice(prices.gold_price)
+      );
+
+      setMazeneBuy(
+        formatPrice(prices.mozane_buy)
+      );
+
+      setMazeneSell(
+        formatPrice(prices.mozane_sell)
+      );
+
+      setQuarterCoin(
+        formatPrice(prices.quarter_coin)
+      );
+
+      setHalfCoin(
+        formatPrice(prices.half_coin)
+      );
+
+      setFullCoin(
+        formatPrice(prices.full_coin)
+      );
+
+      setFullDownCoin(
+        formatPrice(prices.full_down_coin)
+      );
     } catch (error) {
       console.log(
         'خطا در بررسی ورود:',
@@ -129,6 +157,113 @@ export default function HomeScreen() {
       router.replace('/login');
     } finally {
       setLoading(false);
+    }
+  };
+
+  const changePrice = async (
+    field:
+      | 'gold_price'
+      | 'mozane_buy'
+      | 'mozane_sell'
+      | 'quarter_coin'
+      | 'half_coin'
+      | 'full_coin'
+      | 'full_down_coin',
+    currentValue: string,
+    direction: 'increase' | 'decrease'
+  ) => {
+    if (!isAdmin || updatingPrice) {
+      return;
+    }
+
+    const numericValue = Number(
+      currentValue.replace(/,/g, '')
+    );
+
+    if (
+      !Number.isFinite(numericValue)
+    ) {
+      Alert.alert(
+        'خطا',
+        'قیمت فعلی معتبر نیست.'
+      );
+      return;
+    }
+
+    const newValue =
+      direction === 'increase'
+        ? numericValue + PRICE_STEP
+        : Math.max(
+            0,
+            numericValue - PRICE_STEP
+          );
+
+    try {
+      setUpdatingPrice(true);
+
+      const { error } = await supabase
+        .from('gold_prices')
+        .update({
+          [field]: newValue,
+        })
+        .eq('id', 5);
+
+      if (error) {
+        console.log(
+          'خطا در تغییر قیمت:',
+          error
+        );
+
+        Alert.alert(
+          'خطا',
+          'تغییر قیمت انجام نشد.'
+        );
+
+        return;
+      }
+
+      const formattedValue =
+        formatPrice(newValue);
+
+      if (field === 'gold_price') {
+        setGoldPrice(formattedValue);
+      }
+
+      if (field === 'mozane_buy') {
+        setMazeneBuy(formattedValue);
+      }
+
+      if (field === 'mozane_sell') {
+        setMazeneSell(formattedValue);
+      }
+
+      if (field === 'quarter_coin') {
+        setQuarterCoin(formattedValue);
+      }
+
+      if (field === 'half_coin') {
+        setHalfCoin(formattedValue);
+      }
+
+      if (field === 'full_coin') {
+        setFullCoin(formattedValue);
+      }
+
+      if (field === 'full_down_coin') {
+        setFullDownCoin(formattedValue);
+      }
+    } catch (error) {
+      console.log(
+        'خطا در تغییر قیمت:',
+        error
+      );
+
+      Alert.alert(
+        'خطا',
+        'تغییر قیمت انجام نشد.'
+      );
+    } finally {
+      setUpdatingPrice(false);
     }
   };
 
@@ -198,6 +333,8 @@ export default function HomeScreen() {
         طلای آبشده
       </Text>
 
+      {/* قیمت هر گرم */}
+
       <View
         style={{
           backgroundColor: CARD,
@@ -229,7 +366,28 @@ export default function HomeScreen() {
         >
           {goldPrice} تومان
         </Text>
+
+        {isAdmin && (
+          <PriceControls
+            onDecrease={() =>
+              changePrice(
+                'gold_price',
+                goldPrice,
+                'decrease'
+              )
+            }
+            onIncrease={() =>
+              changePrice(
+                'gold_price',
+                goldPrice,
+                'increase'
+              )
+            }
+          />
+        )}
       </View>
+
+      {/* مظنه‌ها */}
 
       <View
         style={{
@@ -237,6 +395,8 @@ export default function HomeScreen() {
           marginTop: 15,
         }}
       >
+        {/* سمت چپ: مظنه فروش به ما */}
+
         <View
           style={{
             flex: 1,
@@ -244,50 +404,6 @@ export default function HomeScreen() {
             borderRadius: 15,
             padding: 18,
             marginRight: 7,
-            borderWidth: 1,
-            borderColor: BORDER,
-          }}
-        >
-          <Text
-            style={{
-              color: SECONDARY,
-              textAlign: 'center',
-            }}
-          >
-            مظنه خرید از ما
-          </Text>
-
-          <Text
-            style={{
-              color: OLIVE,
-              fontSize: 18,
-              fontWeight: 'bold',
-              textAlign: 'center',
-              marginTop: 8,
-            }}
-          >
-            {mazeneBuy}
-          </Text>
-
-          <Text
-            style={{
-              color: '#999999',
-              fontSize: 10,
-              textAlign: 'center',
-              marginTop: 3,
-            }}
-          >
-            تومان
-          </Text>
-        </View>
-
-        <View
-          style={{
-            flex: 1,
-            backgroundColor: CARD,
-            borderRadius: 15,
-            padding: 18,
-            marginLeft: 7,
             borderWidth: 1,
             borderColor: BORDER,
           }}
@@ -323,8 +439,94 @@ export default function HomeScreen() {
           >
             تومان
           </Text>
+
+          {isAdmin && (
+            <PriceControls
+              onDecrease={() =>
+                changePrice(
+                  'mozane_sell',
+                  mazeneSell,
+                  'decrease'
+                )
+              }
+              onIncrease={() =>
+                changePrice(
+                  'mozane_sell',
+                  mazeneSell,
+                  'increase'
+                )
+              }
+            />
+          )}
+        </View>
+
+        {/* سمت راست: مظنه خرید از ما */}
+
+        <View
+          style={{
+            flex: 1,
+            backgroundColor: CARD,
+            borderRadius: 15,
+            padding: 18,
+            marginLeft: 7,
+            borderWidth: 1,
+            borderColor: BORDER,
+          }}
+        >
+          <Text
+            style={{
+              color: SECONDARY,
+              textAlign: 'center',
+            }}
+          >
+            مظنه خرید از ما
+          </Text>
+
+          <Text
+            style={{
+              color: OLIVE,
+              fontSize: 18,
+              fontWeight: 'bold',
+              textAlign: 'center',
+              marginTop: 8,
+            }}
+          >
+            {mazeneBuy}
+          </Text>
+
+          <Text
+            style={{
+              color: '#999999',
+              fontSize: 10,
+              textAlign: 'center',
+              marginTop: 3,
+            }}
+          >
+            تومان
+          </Text>
+
+          {isAdmin && (
+            <PriceControls
+              onDecrease={() =>
+                changePrice(
+                  'mozane_buy',
+                  mazeneBuy,
+                  'decrease'
+                )
+              }
+              onIncrease={() =>
+                changePrice(
+                  'mozane_buy',
+                  mazeneBuy,
+                  'increase'
+                )
+              }
+            />
+          )}
         </View>
       </View>
+
+      {/* قیمت سکه */}
 
       <Text
         style={{
@@ -349,26 +551,90 @@ export default function HomeScreen() {
         <CoinCard
           title="ربع سکه"
           price={quarterCoin}
+          isAdmin={isAdmin}
+          onDecrease={() =>
+            changePrice(
+              'quarter_coin',
+              quarterCoin,
+              'decrease'
+            )
+          }
+          onIncrease={() =>
+            changePrice(
+              'quarter_coin',
+              quarterCoin,
+              'increase'
+            )
+          }
         />
 
         <CoinCard
           title="نیم سکه"
           price={halfCoin}
+          isAdmin={isAdmin}
+          onDecrease={() =>
+            changePrice(
+              'half_coin',
+              halfCoin,
+              'decrease'
+            )
+          }
+          onIncrease={() =>
+            changePrice(
+              'half_coin',
+              halfCoin,
+              'increase'
+            )
+          }
         />
 
         <CoinCard
           title="تمام امامی"
           price={fullCoin}
+          isAdmin={isAdmin}
+          onDecrease={() =>
+            changePrice(
+              'full_coin',
+              fullCoin,
+              'decrease'
+            )
+          }
+          onIncrease={() =>
+            changePrice(
+              'full_coin',
+              fullCoin,
+              'increase'
+            )
+          }
         />
 
         <CoinCard
           title="تمام پایین"
           price={fullDownCoin}
+          isAdmin={isAdmin}
+          onDecrease={() =>
+            changePrice(
+              'full_down_coin',
+              fullDownCoin,
+              'decrease'
+            )
+          }
+          onIncrease={() =>
+            changePrice(
+              'full_down_coin',
+              fullDownCoin,
+              'increase'
+            )
+          }
         />
       </View>
 
+      {/* خرید و ثبت سفارش */}
+
       <Pressable
-        onPress={() => router.push('/order')}
+        onPress={() =>
+          router.push('/order')
+        }
         style={{
           backgroundColor: OLIVE,
           borderRadius: 15,
@@ -388,8 +654,39 @@ export default function HomeScreen() {
         </Text>
       </Pressable>
 
+      {/* پروفایل مشتری */}
+
       <Pressable
-        onPress={() => router.push('/my-orders')}
+        onPress={() =>
+          router.push('/profile')
+        }
+        style={{
+          backgroundColor: CARD,
+          borderRadius: 15,
+          padding: 17,
+          marginTop: 12,
+          alignItems: 'center',
+          borderWidth: 1,
+          borderColor: OLIVE,
+        }}
+      >
+        <Text
+          style={{
+            color: OLIVE,
+            fontSize: 17,
+            fontWeight: 'bold',
+          }}
+        >
+          👤 پروفایل من
+        </Text>
+      </Pressable>
+
+      {/* سفارش‌های من */}
+
+      <Pressable
+        onPress={() =>
+          router.push('/my-orders')
+        }
         style={{
           backgroundColor: CARD,
           borderRadius: 15,
@@ -411,9 +708,13 @@ export default function HomeScreen() {
         </Text>
       </Pressable>
 
+      {/* مدیریت فقط برای مدیر */}
+
       {isAdmin && (
         <Pressable
-          onPress={() => router.push('/admin')}
+          onPress={() =>
+            router.push('/admin')
+          }
           style={{
             backgroundColor: CARD,
             borderRadius: 15,
@@ -435,6 +736,8 @@ export default function HomeScreen() {
           </Text>
         </Pressable>
       )}
+
+      {/* خروج */}
 
       <Pressable
         onPress={logout}
@@ -462,12 +765,98 @@ export default function HomeScreen() {
   );
 }
 
+function PriceControls({
+  onDecrease,
+  onIncrease,
+}: {
+  onDecrease: () => void;
+  onIncrease: () => void;
+}) {
+  return (
+    <View
+      style={{
+        flexDirection: 'row',
+        justifyContent: 'center',
+        alignItems: 'center',
+        marginTop: 14,
+        gap: 10,
+      }}
+    >
+      <Pressable
+        onPress={onDecrease}
+        style={{
+          width: 42,
+          height: 36,
+          borderRadius: 9,
+          backgroundColor: '#FAF0F0',
+          borderWidth: 1,
+          borderColor: '#E0BDBD',
+          justifyContent: 'center',
+          alignItems: 'center',
+        }}
+      >
+        <Text
+          style={{
+            color: DANGER,
+            fontSize: 24,
+            fontWeight: 'bold',
+            lineHeight: 27,
+          }}
+        >
+          −
+        </Text>
+      </Pressable>
+
+      <Text
+        style={{
+          color: SECONDARY,
+          fontSize: 11,
+          fontWeight: 'bold',
+        }}
+      >
+        ۱۰٬۰۰۰
+      </Text>
+
+      <Pressable
+        onPress={onIncrease}
+        style={{
+          width: 42,
+          height: 36,
+          borderRadius: 9,
+          backgroundColor: '#EEF5EB',
+          borderWidth: 1,
+          borderColor: '#C9DCC5',
+          justifyContent: 'center',
+          alignItems: 'center',
+        }}
+      >
+        <Text
+          style={{
+            color: SUCCESS,
+            fontSize: 24,
+            fontWeight: 'bold',
+            lineHeight: 27,
+          }}
+        >
+          +
+        </Text>
+      </Pressable>
+    </View>
+  );
+}
+
 function CoinCard({
   title,
   price,
+  isAdmin,
+  onDecrease,
+  onIncrease,
 }: {
   title: string;
   price: string;
+  isAdmin: boolean;
+  onDecrease: () => void;
+  onIncrease: () => void;
 }) {
   return (
     <View
@@ -510,6 +899,13 @@ function CoinCard({
       >
         تومان
       </Text>
+
+      {isAdmin && (
+        <PriceControls
+          onDecrease={onDecrease}
+          onIncrease={onIncrease}
+        />
+      )}
     </View>
   );
 }
